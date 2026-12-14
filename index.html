@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>نور القرآن | المصحف، التسميع الذكي، مواقيت الصلاة والمسبحة</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Amiri for Quranic Uthmani feel, Cairo for modern Arabic UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            quran: ['Amiri Quran', 'Amiri', 'serif'],
+          },
+          colors: {
+            emerald: {
+              850: '#064e3b',
+              950: '#022c22',
+            },
+            gold: {
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .quran-text {
+      font-family: 'Amiri Quran', 'Amiri', serif;
+      line-height: 2.35;
+      word-spacing: 3px;
+    }
+    .selectable-text {
+      user-select: text;
+    }
+    /* Custom subtle Islamic geometric pattern header */
+    .islamic-banner {
+      background: linear-gradient(135deg, #065f46 0%, #047857 50%, #064e3b 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .islamic-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.08;
+      background-image: radial-gradient(#fbbf24 1.5px, transparent 1.5px), radial-gradient(#fbbf24 1.5px, #064e3b 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(16, 185, 129, 0.35);
+      border-radius: 9999px;
+    }
+    /* Pulse ring for voice recording */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .recording-pulse {
+      animation: pulseRing 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="bg-stone-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Toast Notification Box (Replaces alert) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Top App Header -->
+  <header class="islamic-banner text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between relative z-10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 shadow-inner">
+          <i class="fa-solid fa-book-quran text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight flex items-center gap-2">
+            نور القرآن
+            <span id="connection-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-400/30 text-emerald-200 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="connection-text">متصل</span>
+            </span>
+          </h1>
+          <a href="https://t.me/Salafism4" target="_blank" rel="noopener noreferrer" class="text-[11px] text-amber-200/90 hover:text-amber-300 flex items-center gap-1 transition">
+            <i class="fa-brands fa-telegram"></i>
+            <span>حقوق التطوير: قناة تيليجرام @Salafism4</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Offline Mode Simulator / Toggle Button -->
+        <button id="toggle-offline-sim" title="محاكاة وضع بدون إنترنت لاختبار السور المحفوظة" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold border border-white/15 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-plane-up text-amber-300"></i>
+          <span class="hidden sm:inline" id="sim-btn-label">وضع الأوفلاين</span>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button id="theme-toggle" aria-label="تبديل المظهر" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center border border-white/15 transition">
+          <i id="theme-icon" class="fa-solid fa-moon text-amber-300"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 pt-4 pb-36">
+
+    <!-- ==================== TAB 1: QURAN & OFFLINE AUDIO ==================== -->
+    <section id="tab-quran" class="tab-section space-y-4">
+      <!-- Reciter & Filter Controls Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-slate-800 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">
+              <i class="fa-solid fa-microphone-lines ml-1"></i> اختيار القارئ (للاستماع والتنزيل):
+            </label>
+            <select id="reciter-select" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ar.alafasy">مشاري راشد العفاسي</option>
+              <option value="ar.abdulbasitmurattal">عبد الباسط عبد الصمد (مرتل)</option>
+              <option value="ar.mahermuaiqly">ماهر المعيقلي</option>
+              <option value="ar.husary">محمود خليل الحصري</option>
+              <option value="ar.minshawi">محمد صديق المنشاوي</option>
+              <option value="ar.saoodshuraym">سعود الشريم</option>
+            </select>
+          </div>
+
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">
+              <i class="fa-solid fa-magnifying-glass ml-1"></i> البحث عن سورة:
+            </label>
+            <input type="text" id="surah-search" placeholder="اكتب اسم السورة أو رقمها..." class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Filter Tabs: All vs Offline Downloaded -->
+        <div class="flex items-center justify-between pt-1 border-t border-stone-100 dark:border-slate-800">
+          <div class="flex gap-2">
+            <button data-filter="all" class="surah-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+              جميع السور (114)
+            </button>
+            <button data-filter="offline" class="surah-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check text-emerald-500"></i>
+              المحفوظة أوفلاين (<span id="offline-count">0</span>)
+            </button>
+          </div>
+          <span id="storage-usage" class="text-[11px] text-slate-400 hidden sm:inline">التخزين المحلي جاهز</span>
+        </div>
+      </div>
+
+      <!-- Surah Reader View (Hidden until a surah is opened) -->
+      <div id="surah-reader-view" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-md border border-emerald-200 dark:border-emerald-900/60 overflow-hidden">
+        <div class="bg-emerald-50 dark:bg-emerald-950/60 px-4 py-3 border-b border-emerald-100 dark:border-emerald-900/50 flex flex-wrap items-center justify-between gap-2">
+          <button id="back-to-surahs" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold shadow-sm border border-emerald-200 dark:border-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-right"></i>
+            قائمة السور
+          </button>
+
+          <div class="text-center">
+            <h2 id="reader-surah-title" class="text-lg font-extrabold text-emerald-900 dark:text-emerald-200">سورة الفاتحة</h2>
+            <p id="reader-surah-meta" class="text-[11px] text-emerald-700 dark:text-emerald-400">مكية • 7 آيات</p>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="reader-play-btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-play"></i>
+              <span>استماع</span>
+            </button>
+            <button id="reader-download-btn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-download"></i>
+              <span>حفظ أوفلاين</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Font size controls -->
+        <div class="px-4 py-2 bg-stone-50 dark:bg-slate-800/50 border-b border-stone-100 dark:border-slate-800 flex items-center justify-between text-xs">
+          <span class="text-slate-500 dark:text-slate-400">حجم الخط القرآني:</span>
+          <div class="flex items-center gap-2">
+            <button id="font-dec" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 font-bold">أ-</button>
+            <button id="font-inc" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 font-bold">أ+</button>
+          </div>
+        </div>
+
+        <!-- Bismillah & Verses Container -->
+        <div class="p-5 sm:p-8 bg-[#fffdf7] dark:bg-slate-900/95">
+          <div id="bismillah-banner" class="text-center font-quran text-2xl sm:text-3xl text-emerald-800 dark:text-emerald-300 mb-6 pb-3 border-b border-amber-200/60 dark:border-slate-800">
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          </div>
+          <div id="verses-container" class="quran-text text-2xl sm:text-3xl text-justify text-slate-900 dark:text-slate-100 selectable-text">
+            <!-- Verses injected here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Surahs Grid List -->
+      <div id="surahs-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Surah cards injected dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SMART RECITATION & MISTAKE CHECKER ==================== -->
+    <section id="tab-tasmee" class="tab-section hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-stone-200/80 dark:border-slate-800 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+              <i class="fa-solid fa-spell-check text-amber-500"></i>
+              المُسمِّع الذكي وكاشف أخطاء القراءة
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              اختر السورة والآيات، ثم اقرأ بصوتك أو اكتب ما تحفظه ليقوم النظام بمقارنة قراءتك وتحديد الأخطاء والكلمات الناقصة فوراً.
+            </p>
+          </div>
+        </div>
+
+        <!-- Surah & Verse Range Selector -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">السورة المراد تسميعها:</label>
+            <select id="tasmee-surah-select" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">من الآية رقم:</label>
+            <input type="number" id="tasmee-from-ayah" min="1" value="1" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">إلى الآية رقم:</label>
+            <input type="number" id="tasmee-to-ayah" min="1" value="7" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold" />
+          </div>
+        </div>
+
+        <!-- Reference Text Toggle (Hide for real memorization test!) -->
+        <div class="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 rounded-xl p-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-900 dark:text-amber-300">
+              <i class="fa-solid fa-eye-slash ml-1"></i>
+              نص الآيات المرجعي (مخفي افتراضياً لاختبار الحفظ):
+            </span>
+            <button id="toggle-reference-text" class="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 text-xs font-bold transition">
+              إظهار التلميح
+            </button>
+          </div>
+          <div id="tasmee-reference-box" class="hidden mt-3 pt-3 border-t border-amber-200/60 dark:border-amber-800/40 quran-text text-xl text-slate-800 dark:text-slate-200">
+            جاري تحميل الآيات...
+          </div>
+        </div>
+
+        <!-- Voice Recording & Text Input Area -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="start-voice-btn" class="flex-1 sm:flex-none px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
+              <i id="mic-icon" class="fa-solid fa-microphone"></i>
+              <span id="mic-btn-text">ابدأ التسميع الصوتي</span>
+            </button>
+
+            <button id="clear-tasmee-btn" class="px-4 py-3 rounded-2xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-xs transition">
+              <i class="fa-solid fa-rotate-right ml-1"></i> مسح النص
+            </button>
+          </div>
+
+          <p id="speech-status" class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold hidden"></p>
+
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">
+              ما تم التقاطه من قراءتك (يمكنك أيضاً الكتابة أو التعديل يدوياً هنا):
+            </label>
+            <textarea id="tasmee-user-input" rows="4" placeholder="اضغط على (ابدأ التسميع الصوتي) واقرأ الآيات بصوت واضح، أو اكتب الآيات هنا للتحقق من صحتها..." class="w-full rounded-2xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 p-3.5 text-base font-quran leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          </div>
+
+          <button id="check-recitation-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+            تصحيح التسميع وكشف الأخطاء الآن
+          </button>
+        </div>
+      </div>
+
+      <!-- Results & Mistakes Breakdown Card -->
+      <div id="tasmee-result-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-md border border-emerald-200 dark:border-emerald-800 space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 dark:border-slate-800 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-800 dark:text-white">نتيجة التسميع وتحليل الأخطاء</h3>
+            <p id="tasmee-feedback-msg" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5"></p>
+          </div>
+          <div class="text-center bg-emerald-50 dark:bg-emerald-950/70 px-4 py-2 rounded-2xl border border-emerald-200 dark:border-emerald-800">
+            <span class="block text-[10px] text-slate-500 dark:text-slate-400 font-bold">نسبة الإتقان</span>
+            <span id="tasmee-score-badge" class="text-xl font-black text-emerald-700 dark:text-emerald-300">100%</span>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap gap-3 text-[11px] font-bold">
+          <span class="flex items-center gap-1 text-emerald-700 dark:text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> قراءة صحيحة</span>
+          <span class="flex items-center gap-1 text-rose-600 dark:text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> خطأ في الكلمة (يظهر الصواب)</span>
+          <span class="flex items-center gap-1 text-amber-600 dark:text-amber-400"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> كلمة منسية / ناقصة</span>
+        </div>
+
+        <!-- Word-by-word Visual Comparison -->
+        <div id="tasmee-diff-output" class="p-4 rounded-2xl bg-stone-50 dark:bg-slate-800/70 leading-loose text-lg font-quran flex flex-wrap gap-2">
+          <!-- Colored word chips injected here -->
+        </div>
+
+        <!-- Mistakes Summary List -->
+        <div id="tasmee-mistakes-list" class="space-y-2 text-xs">
+          <!-- Specific error explanations injected here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PRAYER TIMES WORLDWIDE ==================== -->
+    <section id="tab-prayer" class="tab-section hidden space-y-4">
+      <!-- Location & Country Selector Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-stone-200/80 dark:border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+              <i class="fa-solid fa-mosque text-amber-500"></i>
+              مواقيت الصلاة حول العالم
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">حدد موقعك تلقائياً أو اختر دولتك ومدينتك (يتم حفظ المواقيت للعمل أوفلاين)</p>
+          </div>
+
+          <button id="detect-location-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
+            <i class="fa-solid fa-location-crosshairs"></i>
+            <span>تحديد موقعي تلقائياً</span>
+          </button>
+        </div>
+
+        <!-- Country & City Selection -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">اختر الدولة:</label>
+            <select id="prayer-country-select" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold">
+              <option value="Yemen">اليمن (Yemen)</option>
+              <option value="Saudi Arabia">السعودية (Saudi Arabia)</option>
+              <option value="Egypt">مصر (Egypt)</option>
+              <option value="United Arab Emirates">الإمارات (UAE)</option>
+              <option value="Kuwait">الكويت (Kuwait)</option>
+              <option value="Qatar">قطر (Qatar)</option>
+              <option value="Bahrain">البحرين (Bahrain)</option>
+              <option value="Oman">عُمان (Oman)</option>
+              <option value="Jordan">الأردن (Jordan)</option>
+              <option value="Palestine">فلسطين (Palestine)</option>
+              <option value="Iraq">العراق (Iraq)</option>
+              <option value="Syria">سوريا (Syria)</option>
+              <option value="Lebanon">لبنان (Lebanon)</option>
+              <option value="Morocco">المغرب (Morocco)</option>
+              <option value="Algeria">الجزائر (Algeria)</option>
+              <option value="Tunisia">تونس (Tunisia)</option>
+              <option value="Libya">ليبيا (Libya)</option>
+              <option value="Sudan">السودان (Sudan)</option>
+              <option value="Turkey">تركيا (Turkey)</option>
+              <option value="United Kingdom">بريطانيا (UK)</option>
+              <option value="United States">أمريكا (USA)</option>
+              <option value="Germany">ألمانيا (Germany)</option>
+              <option value="France">فرنسا (France)</option>
+              <option value="Malaysia">ماليزيا (Malaysia)</option>
+              <option value="Indonesia">إندونيسيا (Indonesia)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">المدينة (اختر أو اكتب بالإنجليزية/العربية):</label>
+            <input type="text" id="prayer-city-input" value="Ataq" placeholder="مثال: Sanaa, Makkah, Cairo..." class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2 text-sm font-semibold" />
+          </div>
+
+          <div class="flex items-end">
+            <button id="fetch-prayer-btn" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-clock"></i>
+              <span>عرض أوقات الصلاة</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Location Banner & Next Prayer Countdown -->
+      <div class="islamic-banner rounded-2xl p-5 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="relative z-10 text-center sm:text-right">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-bold mb-2">
+            <i class="fa-solid fa-location-dot"></i>
+            <span id="prayer-location-label">عتق، اليمن</span>
+          </div>
+          <h3 id="hijri-date-label" class="text-lg sm:text-xl font-extrabold">التاريخ الهجري</h3>
+          <p id="gregorian-date-label" class="text-xs text-emerald-100 mt-0.5">التاريخ الميلادي</p>
+        </div>
+
+        <div class="relative z-10 bg-emerald-950/60 border border-amber-300/30 rounded-2xl px-5 py-3 text-center min-w-[200px]">
+          <span class="text-[11px] text-amber-300 font-bold block">الصلاة القادمة: <strong id="next-prayer-name">--</strong></span>
+          <div id="next-prayer-countdown" class="text-2xl font-black tracking-wider text-white mt-1 font-mono" dir="ltr">--:--:--</div>
+        </div>
+      </div>
+
+      <!-- 6 Prayer Time Cards -->
+      <div id="prayer-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <!-- Injected dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ELECTRONIC TASBIH & ISTIGHFAR ==================== -->
+    <section id="tab-tasbih" class="tab-section hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-stone-200/80 dark:border-slate-800 space-y-5">
+        <!-- Header & Lifetime Total -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 dark:border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+              <i class="fa-solid fa-hands-praying text-amber-500"></i>
+              المسبحة الإلكترونية والاستغفار
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">تعمل بدون إنترنت وتحفظ مجموع استغفارك وتسبيحك تلقائياً</p>
+          </div>
+
+          <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 px-4 py-2 rounded-2xl text-center">
+            <span class="block text-[10px] font-bold text-amber-800 dark:text-amber-300">إجمالي الاستغفار والتسبيح الكلي</span>
+            <span id="lifetime-tasbih-count" class="text-xl font-black text-amber-600 dark:text-amber-400">0</span>
+          </div>
+        </div>
+
+        <!-- Dhikr Selector & Custom Dhikr -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">اختر الذكر أو صيغة الاستغفار:</label>
+            <select id="dhikr-select" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm font-bold text-emerald-900 dark:text-emerald-200">
+              <option value="أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ">أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ</option>
+              <option value="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ</option>
+              <option value="لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ">لا إله إلا الله وحده لا شريك له...</option>
+              <option value="اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</option>
+              <option value="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ</option>
+              <option value="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ</option>
+              <option value="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ</option>
+              <option value="لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ">لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">الهدف (عدد التسبيحات):</label>
+            <select id="tasbih-target-select" class="w-full rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-3 py-2.5 text-sm font-bold">
+              <option value="33">33 مرة</option>
+              <option value="100" selected>100 مرة (سُنة الاستغفار)</option>
+              <option value="500">500 مرة</option>
+              <option value="1000">1000 مرة</option>
+              <option value="0">مفتوح (بدون حد)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Active Dhikr Banner -->
+        <div class="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-4 text-center">
+          <p id="active-dhikr-display" class="font-quran text-2xl sm:text-3xl text-emerald-900 dark:text-emerald-200 font-bold">
+            أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ
+          </p>
+        </div>
+
+        <!-- Main Tactile Tasbih Circle Button -->
+        <div class="flex flex-col items-center justify-center py-3">
+          <div class="relative flex items-center justify-center">
+            <!-- SVG Progress Ring -->
+            <svg class="w-60 h-60 -rotate-90 transform" viewBox="0 0 220 220">
+              <circle cx="110" cy="110" r="98" stroke="currentColor" stroke-width="10" fill="transparent" class="text-stone-200 dark:text-slate-800" />
+              <circle id="tasbih-progress-ring" cx="110" cy="110" r="98" stroke="currentColor" stroke-width="10" fill="transparent" stroke-dasharray="615.75" stroke-dashoffset="615.75" stroke-linecap="round" class="text-emerald-500 transition-all duration-200" />
+            </svg>
+
+            <!-- Tap Button -->
+            <button id="tasbih-tap-btn" class="absolute w-48 h-48 rounded-full bg-gradient-to-br from-emerald-600 to-emerald-800 hover:from-emerald-500 hover:to-emerald-700 active:scale-95 text-white shadow-xl border-4 border-amber-300/40 flex flex-col items-center justify-center transition-transform duration-100 cursor-pointer">
+              <span class="text-xs text-emerald-200 font-bold mb-1">اضغط للتسبيح</span>
+              <span id="session-tasbih-count" class="text-5xl font-black tracking-tight">0</span>
+              <span id="tasbih-target-label" class="text-xs text-amber-300 font-bold mt-1.5">الهدف: 100</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tasbih Controls: Sound, Vibration, Reset -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="toggle-tasbih-sound" class="px-4 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-bold flex items-center gap-2 border border-stone-200 dark:border-slate-700">
+            <i id="tasbih-sound-icon" class="fa-solid fa-volume-high text-emerald-600"></i>
+            <span>صوت النقر: مفعل</span>
+          </button>
+
+          <button id="reset-session-tasbih" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2 border border-rose-200 dark:border-rose-800/50 hover:bg-rose-100 transition">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>تصفير العداد الحالي</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Developer Rights & Telegram Channel Footer Card -->
+    <footer class="mt-8 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-stone-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-sky-500/10 text-sky-500 flex items-center justify-center text-xl">
+          <i class="fa-brands fa-telegram"></i>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100">جميع الحقوق محفوظة لـ قناة تيليجرام</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">نسألكم الدعاء • انشر التطبيق لتعم الفائدة</p>
+        </div>
+      </div>
+      <a href="https://t.me/Salafism4" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm flex items-center gap-2 transition">
+        <i class="fa-brands fa-telegram text-sm"></i>
+        <span>اشترك في القناة: t.me/Salafism4</span>
+      </a>
+    </footer>
+
+  </main>
+
+  <!-- Floating Mini Audio Player (Visible when a Surah is playing) -->
+  <div id="audio-player-bar" class="hidden fixed bottom-16 left-0 right-0 z-30 px-3 pb-2 pointer-events-none">
+    <div class="max-w-4xl mx-auto bg-emerald-950/95 backdrop-blur-md text-white rounded-2xl p-3 shadow-2xl border border-emerald-700/60 pointer-events-auto">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold shrink-0">
+            <i class="fa-solid fa-volume-high"></i>
+          </div>
+          <div class="truncate">
+            <h4 id="player-surah-name" class="text-xs font-extrabold truncate">سورة الفاتحة</h4>
+            <p id="player-reciter-name" class="text-[10px] text-emerald-300 truncate">مشاري العفاسي • وضع أوفلاين</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="player-play-pause" class="w-9 h-9 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 flex items-center justify-center font-bold shadow">
+            <i id="player-play-icon" class="fa-solid fa-pause"></i>
+          </button>
+          <button id="player-speed-btn" class="px-2 py-1 rounded-lg bg-white/10 text-[11px] font-bold">1x</button>
+          <button id="player-close-btn" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-500/80 text-xs flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-2 flex items-center gap-2 text-[10px] text-emerald-200 font-mono" dir="ltr">
+        <span id="player-current-time">00:00</span>
+        <input type="range" id="player-seek-bar" min="0" max="100" value="0" class="flex-1 accent-amber-400 h-1.5 bg-emerald-800 rounded-lg cursor-pointer" />
+        <span id="player-duration">00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Mobile-Style Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-stone-200 dark:border-slate-800 shadow-lg">
+    <div class="max-w-4xl mx-auto grid grid-cols-4 h-16">
+      <button data-tab="tab-quran" class="nav-tab-btn active flex flex-col items-center justify-center gap-1 text-emerald-700 dark:text-emerald-400 font-extrabold transition">
+        <i class="fa-solid fa-book-open text-lg"></i>
+        <span class="text-[11px]">المصحف</span>
+      </button>
+
+      <button data-tab="tab-tasmee" class="nav-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-semibold hover:text-emerald-600 transition">
+        <i class="fa-solid fa-microphone-lines text-lg"></i>
+        <span class="text-[11px]">التسميع</span>
+      </button>
+
+      <button data-tab="tab-prayer" class="nav-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-semibold hover:text-emerald-600 transition">
+        <i class="fa-solid fa-mosque text-lg"></i>
+        <span class="text-[11px]">الصلاة</span>
+      </button>
+
+      <button data-tab="tab-tasbih" class="nav-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-semibold hover:text-emerald-600 transition">
+        <i class="fa-solid fa-fingerprint text-lg"></i>
+        <span class="text-[11px]">المسبحة</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hidden HTML5 Audio Element -->
+  <audio id="quran-audio-element" preload="none"></audio>
+
+  <script>
+    /**
+     * =========================================================================
+     * تطبيق نور القرآن الشامل (أوفلاين + أونلاين)
+     * حقوق التطوير: قناة تيليجرام https://t.me/Salafism4
+     * =========================================================================
+     */
+
+    // -------------------- 1. FALLBACK OFFLINE SURAH METADATA --------------------
+    // Ensures the app displays Surahs immediately even with zero internet connection
+    const FALLBACK_SURAHS = [
+      { number: 1, name: "سُورَةُ ٱلْفَاتِحَةِ", englishName: "Al-Faatiha", revelationType: "Meccan", numberOfAyahs: 7 },
+      { number: 2, name: "سُورَةُ البَقَرَةِ", englishName: "Al-Baqara", revelationType: "Medinan", numberOfAyahs: 286 },
+      { number: 18, name: "سُورَةُ الكَهْفِ", englishName: "Al-Kahf", revelationType: "Meccan", numberOfAyahs: 110 },
+      { number: 36, name: "سُورَةُ يسٓ", englishName: "Yaseen", revelationType: "Meccan", numberOfAyahs: 83 },
+      { number: 55, name: "سُورَةُ الرَّحْمَٰن", englishName: "Ar-Rahmaan", revelationType: "Medinan", numberOfAyahs: 78 },
+      { number: 56, name: "سُورَةُ الوَاقِعَةِ", englishName: "Al-Waaqia", revelationType: "Meccan", numberOfAyahs: 96 },
+      { number: 67, name: "سُورَةُ المُلْكِ", englishName: "Al-Mulk", revelationType: "Meccan", numberOfAyahs: 30 },
+      { number: 78, name: "سُورَةُ النَّبَإِ", englishName: "An-Naba", revelationType: "Meccan", numberOfAyahs: 40 },
+      { number: 112, name: "سُورَةُ الإِخْلَاصِ", englishName: "Al-Ikhlaas", revelationType: "Meccan", numberOfAyahs: 4 },
+      { number: 113, name: "سُورَةُ الفَلَقِ", englishName: "Al-Falaq", revelationType: "Meccan", numberOfAyahs: 5 },
+      { number: 114, name: "سُورَةُ النَّاسِ", englishName: "An-Naas", revelationType: "Meccan", numberOfAyahs: 6 }
+    ];
+
+    // Embedded offline verses for Al-Fatiha & Qul Surahs so offline recitation works out-of-the-box
+    const EMBEDDED_TEXTS = {
+      1: [
+        "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+        "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+        "الرَّحْمَٰنِ الرَّحِيمِ",
+        "مَالِكِ يَوْمِ الدِّينِ",
+        "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+        "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+        "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ"
+      ],
+      112: [
+        "قُلْ هُوَ اللَّهُ أَحَدٌ",
+        "اللَّهُ الصَّمَدُ",
+        "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+        "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ"
+      ],
+      113: [
+        "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ",
+        "مِن شَرِّ مَا خَلَقَ",
+        "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ",
+        "وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ",
+        "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ"
+      ],
+      114: [
+        "قُلْ أَعُوذُ بِرَبِّ النَّاسِ",
+        "مَلِكِ النَّاسِ",
+        "إِلَٰهِ النَّاسِ",
+        "مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ",
+        "الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ",
+        "مِنَ الْجِنَّةِ وَالنَّاسِ"
+      ]
+    };
+
+    // -------------------- 2. INDEXEDDB OFFLINE STORAGE MANAGER --------------------
+    const DB_NAME = 'NoorQuranOfflineDB';
+    const DB_VERSION = 1;
+    let dbInstance = null;
+
+    function initIndexedDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains('surah_texts')) {
+            db.createObjectStore('surah_texts', { keyPath: 'number' });
+          }
+          if (!db.objectStoreNames.contains('surah_audios')) {
+            // Key format: `${reciterId}_${surahNumber}`
+            db.createObjectStore('surah_audios', { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = (event) => {
+          dbInstance = event.target.result;
+          resolve(dbInstance);
+        };
+        request.onerror = (event) => reject(event.target.error);
+      });
+    }
+
+    async function saveSurahTextOffline(number, ayahs) {
+      if (!dbInstance) await initIndexedDB();
+      return new Promise((resolve, reject) => {
+        const tx = dbInstance.transaction(['surah_texts'], 'readwrite');
+        tx.objectStore('surah_texts').put({ number, ayahs, savedAt: Date.now() });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getSurahTextOffline(number) {
+      if (!dbInstance) await initIndexedDB();
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction(['surah_texts'], 'readonly');
+        const req = tx.objectStore('surah_texts').get(Number(number));
+        req.onsuccess = () => resolve(req.result ? req.result.ayahs : null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function saveSurahAudioOffline(reciterId, surahNumber, blob) {
+      if (!dbInstance) await initIndexedDB();
+      return new Promise((resolve, reject) => {
+        const tx = dbInstance.transaction(['surah_audios'], 'readwrite');
+        tx.objectStore('surah_audios').put({
+          id: `${reciterId}_${surahNumber}`,
+          reciterId,
+          surahNumber: Number(surahNumber),
+          blob,
+          savedAt: Date.now()
+        });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getSurahAudioOffline(reciterId, surahNumber) {
+      if (!dbInstance) await initIndexedDB();
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction(['surah_audios'], 'readonly');
+        const req = tx.objectStore('surah_audios').get(`${reciterId}_${surahNumber}`);
+        req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function deleteSurahOffline(reciterId, surahNumber) {
+      if (!dbInstance) await initIndexedDB();
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction(['surah_audios'], 'readwrite');
+        tx.objectStore('surah_audios').delete(`${reciterId}_${surahNumber}`);
+        tx.oncomplete = () => resolve(true);
+      });
+    }
+
+    async function getAllDownloadedSurahNumbers(reciterId) {
+      if (!dbInstance) await initIndexedDB();
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction(['surah_audios'], 'readonly');
+        const req = tx.objectStore('surah_audios').getAll();
+        req.onsuccess = () => {
+          const items = req.result || [];
+          const set = new Set(items.filter(i => i.reciterId === reciterId).map(i => i.surahNumber));
+          resolve(set);
+        };
+        req.onerror = () => resolve(new Set());
+      });
+    }
+
+    // -------------------- 3. APP GLOBAL STATE & UTILITIES --------------------
+    const state = {
+      surahs: [],
+      downloadedSet: new Set(),
+      currentFilter: 'all',
+      searchQuery: '',
+      reciter: 'ar.alafasy',
+      currentSurah: null,
+      quranFontSize: 28,
+      isOfflineSimulated: false,
+      audioObjectUrl: null,
+      playbackRate: 1,
+      // Tasbih State
+      sessionTasbih: 0,
+      lifetimeTasbih: parseInt(localStorage.getItem('noor_lifetime_tasbih') || '0', 10),
+      tasbihTarget: 100,
+      tasbihSound: true,
+      // Prayer countdown interval
+      prayerTimerInterval: null
+    };
+
+    function isAppOnline() {
+      return navigator.onLine && !state.isOfflineSimulated;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-800 text-white border-emerald-500',
+        error: 'bg-rose-800 text-white border-rose-500',
+        warning: 'bg-amber-600 text-white border-amber-300',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center justify-between gap-2 transition-all duration-300 pointer-events-auto`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function updateConnectionUI() {
+      const online = isAppOnline();
+      const badge = document.getElementById('connection-badge');
+      const text = document.getElementById('connection-text');
+      const simLabel = document.getElementById('sim-btn-label');
+
+      if (online) {
+        badge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-400/30 text-emerald-200 flex items-center gap-1";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>متصل</span>`;
+      } else {
+        badge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-950/80 border border-amber-400/40 text-amber-200 flex items-center gap-1";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>أوفلاين</span>`;
+      }
+      simLabel.textContent = state.isOfflineSimulated ? "إلغاء الأوفلاين" : "وضع الأوفلاين";
+    }
+
+    // -------------------- 4. TAB 1: QURAN READER & OFFLINE AUDIO --------------------
+    async function loadSurahMetadata() {
+      const cachedMeta = localStorage.getItem('noor_surahs_meta');
+      if (cachedMeta) {
+        state.surahs = JSON.parse(cachedMeta);
+      } else {
+        state.surahs = FALLBACK_SURAHS;
+      }
+
+      if (isAppOnline()) {
+        try {
+          const res = await fetch('https://api.alquran.cloud/v1/surah');
+          const data = await res.json();
+          if (data.code === 200 && Array.isArray(data.data)) {
+            state.surahs = data.data;
+            localStorage.setItem('noor_surahs_meta', JSON.stringify(data.data));
+          }
+        } catch (err) {
+          console.warn('Using cached/fallback surah list:', err);
+        }
+      }
+
+      await refreshDownloadedSet();
+      populateTasmeeSurahSelect();
+      renderSurahsList();
+    }
+
+    async function refreshDownloadedSet() {
+      state.downloadedSet = await getAllDownloadedSurahNumbers(state.reciter);
+      document.getElementById('offline-count').textContent = state.downloadedSet.size;
+    }
+
+    function renderSurahsList() {
+      const container = document.getElementById('surahs-list-container');
+      const query = state.searchQuery.trim().toLowerCase();
+
+      const filtered = state.surahs.filter(s => {
+        const isDownloaded = state.downloadedSet.has(s.number);
+        if (state.currentFilter === 'offline' && !isDownloaded) return false;
+        if (!query) return true;
+        // Strip diacritics from Arabic surah name for easy search
+        const cleanName = stripArabicDiacritics(s.name);
+        return cleanName.includes(stripArabicDiacritics(query)) || String(s.number) === query;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-stone-200 dark:border-slate-800">
+            <i class="fa-solid fa-folder-open text-3xl text-slate-300 mb-2"></i>
+            <p class="text-sm font-bold text-slate-600 dark:text-slate-300">لا توجد سور مطابقة للبحث أو الفلتر الحالي</p>
+            <p class="text-xs text-slate-400 mt-1">يمكنك تنزيل أي سورة بالضغط على زر "تنزيل" للاستماع إليها بدون إنترنت</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(surah => {
+        const isDownloaded = state.downloadedSet.has(surah.number);
+        const typeAr = surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية';
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border ${isDownloaded ? 'border-emerald-300 dark:border-emerald-800' : 'border-stone-200/80 dark:border-slate-800'} flex items-center justify-between gap-2 hover:shadow-md transition">
+            <div onclick="openSurahReader(${surah.number})" class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-extrabold text-sm flex items-center justify-center border border-emerald-200 dark:border-emerald-800 shrink-0">
+                ${surah.number}
+              </div>
+              <div class="truncate">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-quran text-xl font-bold text-slate-900 dark:text-white truncate">${surah.name}</h3>
+                  ${isDownloaded ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 shrink-0">محفوظة ✓</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${typeAr} • ${surah.numberOfAyahs} آية</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="playSurahAudio(${surah.number})" title="تشغيل السورة" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm transition">
+                <i class="fa-solid fa-play text-xs"></i>
+              </button>
+              ${isDownloaded ? `
+                <button onclick="removeOfflineSurah(${surah.number})" title="حذف من التخزين المحلي" class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-600 dark:text-rose-400 flex items-center justify-center border border-rose-200 dark:border-rose-900 transition">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              ` : `
+                <button id="dl-btn-${surah.number}" onclick="downloadSurahForOffline(${surah.number})" title="تنزيل النص والصوت للأوفلاين" class="px-2.5 h-9 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-1 border border-amber-400/30 transition">
+                  <i class="fa-solid fa-download"></i>
+                  <span class="hidden sm:inline">تنزيل</span>
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function fetchSurahVerses(surahNumber) {
+      // 1. Check IndexedDB first
+      const offlineAyahs = await getSurahTextOffline(surahNumber);
+      if (offlineAyahs && offlineAyahs.length > 0) {
+        return offlineAyahs;
+      }
+
+      // 2. Check Embedded fallback
+      if (!isAppOnline() && EMBEDDED_TEXTS[surahNumber]) {
+        return EMBEDDED_TEXTS[surahNumber];
+      }
+
+      // 3. Fetch from AlQuran Cloud API
+      if (isAppOnline()) {
+        try {
+          const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/quran-uthmani`);
+          const data = await res.json();
+          if (data.code === 200 && data.data && data.data.ayahs) {
+            const ayahs = data.data.ayahs.map(a => a.text);
+            // Automatically cache text in IndexedDB for offline reading!
+            await saveSurahTextOffline(surahNumber, ayahs);
+            return ayahs;
+          }
+        } catch (err) {
+          console.error('Error fetching surah text:', err);
+        }
+      }
+
+      return EMBEDDED_TEXTS[surahNumber] || null;
+    }
+
+    async function openSurahReader(surahNumber) {
+      const surah = state.surahs.find(s => s.number === Number(surahNumber));
+      if (!surah) return;
+      state.currentSurah = surah;
+
+      document.getElementById('surahs-list-container').classList.add('hidden');
+      const readerView = document.getElementById('surah-reader-view');
+      readerView.classList.remove('hidden');
+
+      document.getElementById('reader-surah-title').textContent = surah.name;
+      const typeAr = surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية';
+      document.getElementById('reader-surah-meta').textContent = `${typeAr} • ${surah.numberOfAyahs} آية`;
+
+      // Hide Bismillah header for At-Tawbah (9) and Al-Fatiha (1 - already part of ayah 1)
+      const bismillahEl = document.getElementById('bismillah-banner');
+      if (surah.number === 9 || surah.number === 1) {
+        bismillahEl.classList.add('hidden');
+      } else {
+        bismillahEl.classList.remove('hidden');
+      }
+
+      const versesContainer = document.getElementById('verses-container');
+      versesContainer.innerHTML = `<div class="text-center py-8 text-sm font-sans text-emerald-600"><i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري تحميل آيات السورة...</div>`;
+
+      const ayahs = await fetchSurahVerses(surah.number);
+      if (!ayahs) {
+        versesContainer.innerHTML = `
+          <div class="text-center py-8 font-sans space-y-2">
+            <p class="text-sm font-bold text-rose-600">هذه السورة غير محفوظة أوفلاين بعد وأنت غير متصل بالإنترنت.</p>
+            <p class="text-xs text-slate-500">اتصل بالإنترنت واضغط على زر "حفظ أوفلاين" لتنزيلها وقراءتها في أي وقت.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Render verses with decorative end-of-ayah markers
+      versesContainer.innerHTML = ayahs.map((text, idx) => {
+        let cleanVerse = text;
+        // Strip leading Bismillah from Ayah 1 for Surahs other than Al-Fatiha
+        if (idx === 0 && surah.number !== 1 && surah.number !== 9) {
+          cleanVerse = cleanVerse.replace(/^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/, '');
+        }
+        const arabicNum = (idx + 1).toLocaleString('ar-EG');
+        return `<span class="inline">${cleanVerse} <span class="text-amber-600 dark:text-amber-400 font-bold mx-1 text-xl">﴿${arabicNum}﴾</span> </span>`;
+      }).join('');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function downloadSurahForOffline(surahNumber) {
+      if (!isAppOnline()) {
+        showToast('يجب الاتصال بالإنترنت لتنزيل السورة لأول مرة!', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById(`dl-btn-${surahNumber}`);
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+      }
+
+      showToast('جاري تنزيل النص والصوت لتشغيلهما بدون إنترنت...', 'info');
+
+      try {
+        // 1. Download & Save Surah Text
+        await fetchSurahVerses(surahNumber);
+
+        // 2. Download & Save Surah Audio MP3 Blob from Islamic Network CDN
+        const audioUrl = `https://cdn.islamic.network/quran/audio-surah/128/${state.reciter}/${surahNumber}.mp3`;
+        const response = await fetch(audioUrl);
+        if (!response.ok) throw new Error('فشل تحميل الملف الصوتي');
+        const audioBlob = await response.blob();
+
+        await saveSurahAudioOffline(state.reciter, surahNumber, audioBlob);
+        await refreshDownloadedSet();
+        renderSurahsList();
+        showToast('تم حفظ السورة بنجاح! يمكنك الآن الاستماع إليها بدون إنترنت.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء التنزيل، تأكد من اتصال الإنترنت وحاول مجدداً.', 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-download"></i><span class="hidden sm:inline">تنزيل</span>`;
+        }
+      }
+    }
+
+    async function removeOfflineSurah(surahNumber) {
+      await deleteSurahOffline(state.reciter, surahNumber);
+      await refreshDownloadedSet();
+      renderSurahsList();
+      showToast('تم حذف الملف الصوتي من التخزين المحلي.', 'info');
+    }
+
+    async function playSurahAudio(surahNumber) {
+      const surah = state.surahs.find(s => s.number === Number(surahNumber));
+      if (!surah) return;
+
+      const audioEl = document.getElementById('quran-audio-element');
+      const playerBar = document.getElementById('audio-player-bar');
+      const reciterSelect = document.getElementById('reciter-select');
+      const reciterName = reciterSelect.options[reciterSelect.selectedIndex].text;
+
+      // Revoke old blob URL if any
+      if (state.audioObjectUrl) {
+        URL.revokeObjectURL(state.audioObjectUrl);
+        state.audioObjectUrl = null;
+      }
+
+      // Check IndexedDB for offline Blob first!
+      const offlineBlob = await getSurahAudioOffline(state.reciter, surahNumber);
+
+      if (offlineBlob) {
+        state.audioObjectUrl = URL.createObjectURL(offlineBlob);
+        audioEl.src = state.audioObjectUrl;
+        document.getElementById('player-reciter-name').textContent = `${reciterName} • يعمل أوفلاين بدون نت ✓`;
+      } else {
+        if (!isAppOnline()) {
+          showToast('هذه السورة غير منزّلة أوفلاين! اتصل بالإنترنت أو اختر سورة محفوظة.', 'error');
+          return;
+        }
+        audioEl.src = `https://cdn.islamic.network/quran/audio-surah/128/${state.reciter}/${surahNumber}.mp3`;
+        document.getElementById('player-reciter-name').textContent = `${reciterName} • بث مباشر أونلاين`;
+      }
+
+      document.getElementById('player-surah-name').textContent = surah.name;
+      playerBar.classList.remove('hidden');
+      audioEl.playbackRate = state.playbackRate;
+
+      try {
+        await audioEl.play();
+        document.getElementById('player-play-icon').className = 'fa-solid fa-pause';
+      } catch (err) {
+        showToast('تعذر تشغيل الصوت، يرجى المحاولة مرة أخرى.', 'error');
+      }
+    }
+
+    // -------------------- 5. TAB 2: SMART RECITATION & MISTAKE CHECKER --------------------
+    function populateTasmeeSurahSelect() {
+      const select = document.getElementById('tasmee-surah-select');
+      select.innerHTML = state.surahs.map(s => `<option value="${s.number}">${s.number}. ${s.name} (${s.numberOfAyahs} آية)</option>`).join('');
+      updateTasmeeVerseBounds();
+    }
+
+    async function updateTasmeeVerseBounds() {
+      const surahNum = Number(document.getElementById('tasmee-surah-select').value || 1);
+      const surah = state.surahs.find(s => s.number === surahNum);
+      const fromInput = document.getElementById('tasmee-from-ayah');
+      const toInput = document.getElementById('tasmee-to-ayah');
+
+      if (surah) {
+        fromInput.max = surah.numberOfAyahs;
+        toInput.max = surah.numberOfAyahs;
+        fromInput.value = 1;
+        toInput.value = Math.min(7, surah.numberOfAyahs);
+      }
+      await loadTasmeeReferencePreview();
+    }
+
+    async function loadTasmeeReferencePreview() {
+      const surahNum = Number(document.getElementById('tasmee-surah-select').value || 1);
+      const fromAyah = Math.max(1, Number(document.getElementById('tasmee-from-ayah').value || 1));
+      const toAyah = Math.max(fromAyah, Number(document.getElementById('tasmee-to-ayah').value || 7));
+      const refBox = document.getElementById('tasmee-reference-box');
+
+      const ayahs = await fetchSurahVerses(surahNum);
+      if (!ayahs) {
+        refBox.textContent = 'يرجى الاتصال بالإنترنت لتحميل آيات هذه السورة أو اختيار سورة محفوظة أوفلاين.';
+        return;
+      }
+
+      const slice = ayahs.slice(fromAyah - 1, toAyah).map((txt, i) => {
+        let clean = txt;
+        if (fromAyah === 1 && i === 0 && surahNum !== 1 && surahNum !== 9) {
+          clean = clean.replace(/^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/, '');
+        }
+        return `${clean} ﴿${(fromAyah + i).toLocaleString('ar-EG')}﴾`;
+      });
+
+      refBox.textContent = slice.join(' ');
+    }
+
+    /**
+     * Arabic Text Normalization Engine for Accurate Quranic Comparison
+     * Removes Tashkeel (Harakat), Tatweel, Uthmani pause marks, and unifies Alef/Ya/Ta-Marbuta forms.
+     */
+    function stripArabicDiacritics(text) {
+      if (!text) return '';
+      return text
+        // Remove Quranic diacritics, harakat, shadda, sukun, maddah, dagger alef, pause signs
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+        // Remove tatweel
+        .replace(/\u0640/g, '')
+        // Normalize Alef variants (أ إ آ ٱ) -> ا
+        .replace(/[أإآٱ]/g, 'ا')
+        // Normalize Alef Maksura (ى) -> ي
+        .replace(/ى/g, 'ي')
+        // Normalize Ta Marbuta (ة) -> ه
+        .replace(/ة/g, 'ه')
+        // Remove non-Arabic punctuation/numbers
+        .replace(/[^\u0621-\u064A\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /**
+     * Longest Common Subsequence (LCS) Word-by-Word Alignment
+     * Accurately identifies:
+     * 1. Correct words (Matched)
+     * 2. Substituted/Mispronounced words (Wrong word + shows correct Quranic word)
+     * 3. Omitted/Forgotten words (Missing word highlighted in amber)
+     */
+    async function evaluateRecitation() {
+      const surahNum = Number(document.getElementById('tasmee-surah-select').value || 1);
+      const fromAyah = Math.max(1, Number(document.getElementById('tasmee-from-ayah').value || 1));
+      const toAyah = Math.max(fromAyah, Number(document.getElementById('tasmee-to-ayah').value || 7));
+      const userRaw = document.getElementById('tasmee-user-input').value.trim();
+
+      if (!userRaw) {
+        showToast('يرجى قراءة الآيات صوتياً أو كتابتها أولاً قبل التصحيح!', 'warning');
+        return;
+      }
+
+      const ayahs = await fetchSurahVerses(surahNum);
+      if (!ayahs) {
+        showToast('تعذر جلب النص القرآني المرجعي، تأكد من الاتصال بالإنترنت.', 'error');
+        return;
+      }
+
+      // Build original Quranic words list (preserving Tashkeel for display)
+      const selectedAyahs = ayahs.slice(fromAyah - 1, toAyah).map((txt, i) => {
+        if (fromAyah === 1 && i === 0 && surahNum !== 1 && surahNum !== 9) {
+          return txt.replace(/^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/, '');
+        }
+        return txt;
+      });
+
+      const originalWords = selectedAyahs
+        .join(' ')
+        .replace(/[۞۩﴿﴾0-9٠-٩]/g, '')
+        .split(/\s+/)
+        .filter(w => stripArabicDiacritics(w).length > 0);
+
+      const userWords = userRaw.split(/\s+/).filter(w => stripArabicDiacritics(w).length > 0);
+
+      const normOrig = originalWords.map(stripArabicDiacritics);
+      const normUser = userWords.map(stripArabicDiacritics);
+
+      // Compute DP table for LCS alignment
+      const m = normOrig.length;
+      const n = normUser.length;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          if (normOrig[i - 1] === normUser[j - 1]) {
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+          } else {
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+          }
+        }
+      }
+
+      // Backtrack to construct detailed word comparison
+      let i = m, j = n;
+      const alignment = [];
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && normOrig[i - 1] === normUser[j - 1]) {
+          alignment.unshift({ type: 'correct', expected: originalWords[i - 1], spoken: userWords[j - 1] });
+          i--; j--;
+        } else if (i > 0 && j > 0 && dp[i - 1][j - 1] >= dp[i - 1][j] && dp[i - 1][j - 1] >= dp[i][j - 1]) {
+          alignment.unshift({ type: 'wrong', expected: originalWords[i - 1], spoken: userWords[j - 1] });
+          i--; j--;
+        } else if (i > 0 && (j === 0 || dp[i - 1][j] >= dp[i][j - 1])) {
+          alignment.unshift({ type: 'missing', expected: originalWords[i - 1], spoken: null });
+          i--;
+        } else {
+          alignment.unshift({ type: 'extra', expected: null, spoken: userWords[j - 1] });
+          j--;
+        }
+      }
+
+      // Calculate score & render visual chips
+      const correctCount = alignment.filter(a => a.type === 'correct').length;
+      const accuracy = m > 0 ? Math.round((correctCount / m) * 100) : 0;
+
+      const resultCard = document.getElementById('tasmee-result-card');
+      const diffOutput = document.getElementById('tasmee-diff-output');
+      const mistakesList = document.getElementById('tasmee-mistakes-list');
+      const scoreBadge = document.getElementById('tasmee-score-badge');
+      const feedbackMsg = document.getElementById('tasmee-feedback-msg');
+
+      resultCard.classList.remove('hidden');
+      scoreBadge.textContent = `${accuracy}%`;
+
+      if (accuracy === 100) {
+        feedbackMsg.textContent = 'ما شاء الله! تلاوة متقنة وخالية تماماً من الأخطاء 🎉';
+      } else if (accuracy >= 80) {
+        feedbackMsg.textContent = 'أحسنت! حفظ ممتاز مع بعض الملاحظات البسيطة بالأسفل.';
+      } else {
+        feedbackMsg.textContent = 'تحتاج إلى مراجعة الآيات الملونة بالأحمر والبرتقالي أدناه.';
+      }
+
+      const mistakesDetails = [];
+
+      diffOutput.innerHTML = alignment.map(item => {
+        if (item.type === 'correct') {
+          return `<span class="px-2 py-0.5 rounded-lg bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-200">${item.expected}</span>`;
+        } else if (item.type === 'wrong') {
+          mistakesDetails.push(`• قرأتَ <strong class="text-rose-600">"${item.spoken}"</strong> والصواب هو <strong class="text-emerald-600">"${item.expected}"</strong>`);
+          return `
+            <span class="inline-flex flex-col items-center px-2 py-1 rounded-xl bg-rose-100 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800">
+              <span class="line-through text-rose-600 dark:text-rose-400 text-sm">${item.spoken}</span>
+              <span class="text-emerald-700 dark:text-emerald-300 font-bold text-base">${item.expected}</span>
+            </span>
+          `;
+        } else if (item.type === 'missing') {
+          mistakesDetails.push(`• نسيتَ كلمة <strong class="text-amber-600">"${item.expected}"</strong>`);
+          return `
+            <span class="inline-flex flex-col items-center px-2 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800">
+              <span class="text-[10px] font-sans font-bold text-amber-700 dark:text-amber-300">ناقص</span>
+              <span class="text-amber-900 dark:text-amber-200 font-bold">${item.expected}</span>
+            </span>
+          `;
+        } else {
+          return `<span class="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700 line-through text-slate-500 text-sm" title="كلمة زائدة">${item.spoken}</span>`;
+        }
+      }).join('');
+
+      if (mistakesDetails.length > 0) {
+        mistakesList.innerHTML = `
+          <div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/50 space-y-1">
+            <p class="font-extrabold text-rose-800 dark:text-rose-300 mb-1">ملخص الأخطاء المكتشفة (${mistakesDetails.length}):</p>
+            ${mistakesDetails.map(d => `<p class="text-slate-700 dark:text-slate-300">${d}</p>`).join('')}
+          </div>
+        `;
+      } else {
+        mistakesList.innerHTML = '';
+      }
+
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Speech Recognition Setup (Web Speech API ar-SA)
+    function setupVoiceRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const startBtn = document.getElementById('start-voice-btn');
+      const micIcon = document.getElementById('mic-icon');
+      const micBtnText = document.getElementById('mic-btn-text');
+      const statusEl = document.getElementById('speech-status');
+      const inputArea = document.getElementById('tasmee-user-input');
+
+      if (!SpeechRecognition) {
+        startBtn.addEventListener('click', () => {
+          showToast('متصفحك الحالي لا يدعم التعرف الصوتي المباشر، يمكنك كتابة الآيات في المربع بالأسفل للتصحيح.', 'warning');
+        });
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'ar-SA';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      let isRecording = false;
+      let finalTranscript = '';
+
+      recognition.onstart = () => {
+        isRecording = true;
+        finalTranscript = inputArea.value ? inputArea.value + ' ' : '';
+        startBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        startBtn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'recording-pulse');
+        micIcon.className = 'fa-solid fa-stop';
+        micBtnText.textContent = 'إيقاف الاستماع';
+        statusEl.textContent = '🎙️ جاري الاستماع لقراءتك... اقرأ بصوت واضح ومرتل.';
+        statusEl.classList.remove('hidden');
+      };
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript + ' ';
+          } else {
+            interim += event.results[i][0].transcript;
+          }
+        }
+        inputArea.value = (finalTranscript + interim).trim();
+      };
+
+      recognition.onerror = (event) => {
+        console.warn('Speech recognition error:', event.error);
+        if (event.error === 'not-allowed') {
+          showToast('يرجى السماح بصلاحية الميكروفون أو كتابة التسميع يدوياً.', 'error');
+        }
+        stopRecordingUI();
+      };
+
+      recognition.onend = () => {
+        stopRecordingUI();
+      };
+
+      function stopRecordingUI() {
+        isRecording = false;
+        startBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        startBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'recording-pulse');
+        micIcon.className = 'fa-solid fa-microphone';
+        micBtnText.textContent = 'ابدأ التسميع الصوتي';
+        statusEl.textContent = 'تم إيقاف التسجيل. اضغط على زر "تصحيح التسميع وكشف الأخطاء الآن".';
+      }
+
+      startBtn.addEventListener('click', () => {
+        if (isRecording) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch (e) {
+            recognition.stop();
+          }
+        }
+      });
+    }
+
+    // -------------------- 6. TAB 3: PRAYER TIMES WORLDWIDE --------------------
+    const COUNTRY_DEFAULT_CITIES = {
+      "Yemen": "Ataq",
+      "Saudi Arabia": "Makkah",
+      "Egypt": "Cairo",
+      "United Arab Emirates": "Dubai",
+      "Kuwait": "Kuwait City",
+      "Qatar": "Doha",
+      "Bahrain": "Manama",
+      "Oman": "Muscat",
+      "Jordan": "Amman",
+      "Palestine": "Jerusalem",
+      "Iraq": "Baghdad",
+      "Syria": "Damascus",
+      "Lebanon": "Beirut",
+      "Morocco": "Rabat",
+      "Algeria": "Algiers",
+      "Tunisia": "Tunis",
+      "Libya": "Tripoli",
+      "Sudan": "Khartoum",
+      "Turkey": "Istanbul",
+      "United Kingdom": "London",
+      "United States": "New York",
+      "Germany": "Berlin",
+      "France": "Paris",
+      "Malaysia": "Kuala Lumpur",
+      "Indonesia": "Jakarta"
+    };
+
+    async function fetchPrayerTimesByCity(city, country) {
+      const locationLabel = document.getElementById('prayer-location-label');
+      locationLabel.textContent = `جاري جلب المواقيت لـ ${city}...`;
+
+      if (isAppOnline()) {
+        try {
+          const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=4`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data.code === 200 && data.data) {
+            const payload = {
+              timings: data.data.timings,
+              date: data.data.date,
+              city,
+              country
+            };
+            localStorage.setItem('noor_cached_prayer', JSON.stringify(payload));
+            renderPrayerTimes(payload);
+            return;
+          }
+        } catch (err) {
+          console.warn('Prayer API fallback to cache:', err);
+        }
+      }
+
+      // Offline fallback from localStorage
+      const cached = localStorage.getItem('noor_cached_prayer');
+      if (cached) {
+        renderPrayerTimes(JSON.parse(cached));
+        showToast('تم عرض مواقيت الصلاة المحفوظة محلياً (وضع أوفلاين).', 'info');
+      } else {
+        // Default fallback timings if never fetched online yet
+        renderPrayerTimes({
+          city: "عتق",
+          country: "اليمن",
+          timings: { Fajr: "04:55", Sunrise: "06:12", Dhuhr: "11:55", Asr: "15:10", Maghrib: "17:38", Isha: "19:08" },
+          date: {
+            hijri: { day: "14", month: { ar: "جمادى الآخرة" }, year: "1448" },
+            readable: "14 Dec 2026"
+          }
+        });
+      }
+    }
+
+    function detectUserLocationForPrayer() {
+      if (!navigator.geolocation) {
+        showToast('متصفحك لا يدعم تحديد الموقع الجغرافي تلقائياً.', 'error');
+        return;
+      }
+      if (!isAppOnline()) {
+        showToast('تحديد الموقع عبر GPS يتطلب اتصالاً بالإنترنت لجلب المواقيت.', 'warning');
+        return;
+      }
+
+      showToast('جاري تحديد موقعك الجغرافي بدقة...', 'info');
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          try {
+            const url = `https://api.aladhan.com/v1/timings?latitude=${latitude}&longitude=${longitude}&method=4`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data.code === 200 && data.data) {
+              const tz = data.data.meta?.timezone || 'موقعك الحالي';
+              const payload = {
+                timings: data.data.timings,
+                date: data.data.date,
+                city: tz,
+                country: 'GPS'
+              };
+              localStorage.setItem('noor_cached_prayer', JSON.stringify(payload));
+              renderPrayerTimes(payload);
+              showToast('تم تحديد موقعك وجلب أوقات الصلاة بنجاح!', 'success');
+            }
+          } catch (err) {
+            showToast('حدث خطأ أثناء جلب المواقيت لإحداثياتك.', 'error');
+          }
+        },
+        () => {
+          showToast('تعذر الوصول للموقع، يرجى تفعيل GPS أو اختيار الدولة والمدينة يدوياً.', 'warning');
+        },
+        { timeout: 8000 }
+      );
+    }
+
+    function format12Hour(time24) {
+      if (!time24) return '--:--';
+      const clean = time24.split(' ')[0];
+      let [h, m] = clean.split(':').map(Number);
+      const period = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} ${period}`;
+    }
+
+    function renderPrayerTimes(payload) {
+      const { timings, date, city, country } = payload;
+      document.getElementById('prayer-location-label').textContent = country === 'GPS' ? city : `${city} - ${country}`;
+
+      if (date?.hijri) {
+        document.getElementById('hijri-date-label').textContent = `${date.hijri.day} ${date.hijri.month.ar} ${date.hijri.year} هـ`;
+      }
+      if (date?.readable) {
+        document.getElementById('gregorian-date-label').textContent = `${date.readable} م`;
+      }
+
+      const prayersList = [
+        { key: 'Fajr', name: 'الفجر', icon: 'fa-cloud-moon' },
+        { key: 'Sunrise', name: 'الشروق', icon: 'fa-sun' },
+        { key: 'Dhuhr', name: 'الظهر', icon: 'fa-sun' },
+        { key: 'Asr', name: 'العصر', icon: 'fa-cloud-sun' },
+        { key: 'Maghrib', name: 'المغرب', icon: 'fa-moon' },
+        { key: 'Isha', name: 'العشاء', icon: 'fa-star-and-crescent' }
+      ];
+
+      // Determine next prayer
+      const now = new Date();
+      let nextPrayer = null;
+      let nextPrayerDate = null;
+
+      for (const p of prayersList) {
+        const rawTime = (timings[p.key] || '00:00').split(' ')[0];
+        const [hh, mm] = rawTime.split(':').map(Number);
+        const pDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
+        if (pDate > now) {
+          nextPrayer = p;
+          nextPrayerDate = pDate;
+          break;
+        }
+      }
+
+      // If all prayers today passed, next is tomorrow's Fajr
+      if (!nextPrayer) {
+        nextPrayer = prayersList[0];
+        const [hh, mm] = (timings.Fajr || '05:00').split(' ')[0].split(':').map(Number);
+        nextPrayerDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, hh, mm, 0);
+      }
+
+      document.getElementById('next-prayer-name').textContent = nextPrayer.name;
+
+      // Render cards
+      const grid = document.getElementById('prayer-cards-grid');
+      grid.innerHTML = prayersList.map(p => {
+        const isNext = p.key === nextPrayer.key;
+        return `
+          <div class="rounded-2xl p-4 border ${isNext ? 'bg-emerald-600 text-white border-emerald-500 shadow-md scale-[1.02]' : 'bg-white dark:bg-slate-900 border-stone-200/80 dark:border-slate-800'} flex items-center justify-between transition">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl ${isNext ? 'bg-white/20 text-amber-300' : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400'} flex items-center justify-center">
+                <i class="fa-solid ${p.icon}"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold">${p.name}</h4>
+                ${isNext ? '<span class="text-[10px] text-amber-200 font-bold">الصلاة القادمة</span>' : ''}
+              </div>
+            </div>
+            <span class="text-base font-black font-mono" dir="ltr">${format12Hour(timings[p.key])}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Live Countdown Timer
+      if (state.prayerTimerInterval) clearInterval(state.prayerTimerInterval);
+      const updateTimer = () => {
+        const diff = nextPrayerDate - new Date();
+        if (diff <= 0) {
+          document.getElementById('next-prayer-countdown').textContent = 'حان الآن';
+          return;
+        }
+        const hrs = Math.floor(diff / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        document.getElementById('next-prayer-countdown').textContent =
+          `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      };
+      updateTimer();
+      state.prayerTimerInterval = setInterval(updateTimer, 1000);
+    }
+
+    // -------------------- 7. TAB 4: ELECTRONIC TASBIH & ISTIGHFAR --------------------
+    let audioCtx = null;
+    function playSoftTasbihClick() {
+      if (!state.tasbihSound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.045);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch (e) {}
+    }
+
+    function updateTasbihUI() {
+      document.getElementById('session-tasbih-count').textContent = state.sessionTasbih;
+      document.getElementById('lifetime-tasbih-count').textContent = state.lifetimeTasbih.toLocaleString('ar-EG');
+
+      const target = state.tasbihTarget;
+      const ring = document.getElementById('tasbih-progress-ring');
+      const circumference = 615.75; // 2 * PI * 98
+
+      if (target > 0) {
+        document.getElementById('tasbih-target-label').textContent = `الهدف: ${target}`;
+        const progress = Math.min(state.sessionTasbih % target || (state.sessionTasbih > 0 && state.sessionTasbih % target === 0 ? target : 0), target);
+        const offset = circumference - (progress / target) * circumference;
+        ring.style.strokeDashoffset = offset;
+      } else {
+        document.getElementById('tasbih-target-label').textContent = 'عدّاد مفتوح';
+        ring.style.strokeDashoffset = 0;
+      }
+    }
+
+    function handleTasbihTap() {
+      state.sessionTasbih += 1;
+      state.lifetimeTasbih += 1;
+      localStorage.setItem('noor_lifetime_tasbih', String(state.lifetimeTasbih));
+
+      playSoftTasbihClick();
+      if (navigator.vibrate) {
+        navigator.vibrate(25);
+      }
+
+      if (state.tasbihTarget > 0 && state.sessionTasbih % state.tasbihTarget === 0) {
+        if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+        showToast(`تقبّل الله! أتممت ${state.sessionTasbih} تسبيحة واستغفاراً ✨`, 'success');
+      }
+
+      updateTasbihUI();
+    }
+
+    // -------------------- 8. EVENT LISTENERS & INITIALIZATION --------------------
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Theme setup
+      const savedTheme = localStorage.getItem('noor_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-300';
+      }
+
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('noor_theme', isDark ? 'dark' : 'light');
+        document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-amber-300' : 'fa-solid fa-moon text-amber-300';
+      });
+
+      // Online/Offline Listeners & Simulator
+      window.addEventListener('online', updateConnectionUI);
+      window.addEventListener('offline', updateConnectionUI);
+      document.getElementById('toggle-offline-sim').addEventListener('click', () => {
+        state.isOfflineSimulated = !state.isOfflineSimulated;
+        updateConnectionUI();
+        showToast(
+          state.isOfflineSimulated
+            ? 'تم تفعيل محاكاة وضع الأوفلاين: يمكنك الآن تجربة تشغيل السور المحفوظة بدون إنترنت.'
+            : 'تمت العودة للوضع الطبيعي المتصل بالإنترنت.',
+          'info'
+        );
+      });
+      updateConnectionUI();
+
+      // Bottom Navigation Tabs
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.tab;
+          document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+          document.getElementById(targetId).classList.remove('hidden');
+
+          document.querySelectorAll('.nav-tab-btn').forEach(b => {
+            b.classList.remove('text-emerald-700', 'dark:text-emerald-400', 'font-extrabold');
+            b.classList.add('text-slate-500', 'dark:text-slate-400', 'font-semibold');
+          });
+          btn.classList.add('text-emerald-700', 'dark:text-emerald-400', 'font-extrabold');
+          btn.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-semibold');
+        });
+      });
+
+      // Quran Controls
+      document.getElementById('reciter-select').addEventListener('change', async (e) => {
+        state.reciter = e.target.value;
+        await refreshDownloadedSet();
+        renderSurahsList();
+      });
+
+      document.getElementById('surah-search').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderSurahsList();
+      });
+
+      document.querySelectorAll('.surah-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentFilter = btn.dataset.filter;
+          document.querySelectorAll('.surah-filter-btn').forEach(b => {
+            b.className = 'surah-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5';
+          });
+          btn.className = 'surah-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition flex items-center gap-1.5';
+          renderSurahsList();
+        });
+      });
+
+      // Reader Controls
+      document.getElementById('back-to-surahs').addEventListener('click', () => {
+        document.getElementById('surah-reader-view').classList.add('hidden');
+        document.getElementById('surahs-list-container').classList.remove('hidden');
+      });
+
+      document.getElementById('reader-play-btn').addEventListener('click', () => {
+        if (state.currentSurah) playSurahAudio(state.currentSurah.number);
+      });
+
+      document.getElementById('reader-download-btn').addEventListener('click', () => {
+        if (state.currentSurah) downloadSurahForOffline(state.currentSurah.number);
+      });
+
+      document.getElementById('font-inc').addEventListener('click', () => {
+        state.quranFontSize = Math.min(46, state.quranFontSize + 3);
+        document.getElementById('verses-container').style.fontSize = `${state.quranFontSize}px`;
+      });
+
+      document.getElementById('font-dec').addEventListener('click', () => {
+        state.quranFontSize = Math.max(20, state.quranFontSize - 3);
+        document.getElementById('verses-container').style.fontSize = `${state.quranFontSize}px`;
+      });
+
+      // Audio Player Controls
+      const audioEl = document.getElementById('quran-audio-element');
+      const seekBar = document.getElementById('player-seek-bar');
+
+      document.getElementById('player-play-pause').addEventListener('click', () => {
+        if (audioEl.paused) {
+          audioEl.play();
+          document.getElementById('player-play-icon').className = 'fa-solid fa-pause';
+        } else {
+          audioEl.pause();
+          document.getElementById('player-play-icon').className = 'fa-solid fa-play';
+        }
+      });
+
+      document.getElementById('player-speed-btn').addEventListener('click', (e) => {
+        const speeds = [1, 1.25, 1.5, 0.75];
+        const nextIdx = (speeds.indexOf(state.playbackRate) + 1) % speeds.length;
+        state.playbackRate = speeds[nextIdx];
+        audioEl.playbackRate = state.playbackRate;
+        e.target.textContent = `${state.playbackRate}x`;
+      });
+
+      document.getElementById('player-close-btn').addEventListener('click', () => {
+        audioEl.pause();
+        document.getElementById('audio-player-bar').classList.add('hidden');
+      });
+
+      audioEl.addEventListener('timeupdate', () => {
+        if (!audioEl.duration) return;
+        seekBar.value = (audioEl.currentTime / audioEl.duration) * 100;
+        document.getElementById('player-current-time').textContent = formatSeconds(audioEl.currentTime);
+        document.getElementById('player-duration').textContent = formatSeconds(audioEl.duration);
+      });
+
+      seekBar.addEventListener('input', () => {
+        if (audioEl.duration) {
+          audioEl.currentTime = (seekBar.value / 100) * audioEl.duration;
+        }
+      });
+
+      function formatSeconds(sec) {
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      // Tasmee Controls
+      document.getElementById('tasmee-surah-select').addEventListener('change', updateTasmeeVerseBounds);
+      document.getElementById('tasmee-from-ayah').addEventListener('change', loadTasmeeReferencePreview);
+      document.getElementById('tasmee-to-ayah').addEventListener('change', loadTasmeeReferencePreview);
+
+      document.getElementById('toggle-reference-text').addEventListener('click', (e) => {
+        const box = document.getElementById('tasmee-reference-box');
+        const isHidden = box.classList.toggle('hidden');
+        e.target.textContent = isHidden ? 'إظهار التلميح' : 'إخفاء النص';
+      });
+
+      document.getElementById('clear-tasmee-btn').addEventListener('click', () => {
+        document.getElementById('tasmee-user-input').value = '';
+        document.getElementById('tasmee-result-card').classList.add('hidden');
+      });
+
+      document.getElementById('check-recitation-btn').addEventListener('click', evaluateRecitation);
+      setupVoiceRecognition();
+
+      // Prayer Times Controls
+      document.getElementById('prayer-country-select').addEventListener('change', (e) => {
+        const defaultCity = COUNTRY_DEFAULT_CITIES[e.target.value] || '';
+        document.getElementById('prayer-city-input').value = defaultCity;
+        fetchPrayerTimesByCity(defaultCity, e.target.value);
+      });
+
+      document.getElementById('fetch-prayer-btn').addEventListener('click', () => {
+        const country = document.getElementById('prayer-country-select').value;
+        const city = document.getElementById('prayer-city-input').value.trim() || COUNTRY_DEFAULT_CITIES[country];
+        fetchPrayerTimesByCity(city, country);
+      });
+
+      document.getElementById('detect-location-btn').addEventListener('click', detectUserLocationForPrayer);
+
+      // Tasbih Controls
+      document.getElementById('dhikr-select').addEventListener('change', (e) => {
+        document.getElementById('active-dhikr-display').textContent = e.target.value;
+      });
+
+      document.getElementById('tasbih-target-select').addEventListener('change', (e) => {
+        state.tasbihTarget = Number(e.target.value);
+        updateTasbihUI();
+      });
+
+      document.getElementById('tasbih-tap-btn').addEventListener('click', handleTasbihTap);
+
+      document.getElementById('toggle-tasbih-sound').addEventListener('click', (e) => {
+        state.tasbihSound = !state.tasbihSound;
+        e.currentTarget.innerHTML = state.tasbihSound
+          ? `<i class="fa-solid fa-volume-high text-emerald-600"></i><span>صوت النقر: مفعل</span>`
+          : `<i class="fa-solid fa-volume-xmark text-slate-400"></i><span>صوت النقر: صامت</span>`;
+      });
+
+      document.getElementById('reset-session-tasbih').addEventListener('click', () => {
+        state.sessionTasbih = 0;
+        updateTasbihUI();
+        showToast('تم تصفير عداد الجلسة الحالية (الإجمالي الكلي محفوظ).', 'info');
+      });
+
+      // Boot up DB & Initial Data
+      await initIndexedDB();
+      await loadSurahMetadata();
+      updateTasbihUI();
+      fetchPrayerTimesByCity('Ataq', 'Yemen');
+    });
+  </script>
+</body>
+</html>
